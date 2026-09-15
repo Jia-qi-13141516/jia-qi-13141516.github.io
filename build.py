@@ -50,18 +50,5 @@ for zh in (False,True):
  (root/('zh.html' if zh else 'index.html')).write_text(html)
 (root/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#fcfaf7"/><text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="39" fill="#476a53">G</text></svg>')
 (root/'.nojekyll').touch()
-(root/'README.md').write_text('''# Jiaqi Guo · Academic homepage
-
-Static bilingual academic homepage. Open `index.html` (English) or `zh.html` (Chinese).
-
-Content source: https://rcn12o21on9d.feishu.cn/wiki/RwNCw7aJ8i55VgkVWjgcCtsRn0b (read 14 September 2026). ORCID verified from the owner’s GitHub profile. Portrait supplied by the Feishu profile.
-
-Original implementation, with visual inspiration from https://eliaka.github.io/ . No third-party template code or portrait is copied.
-
-## Update
-
-Edit `build.py`, then run `python3 build.py`. The generated HTML needs no JavaScript, dependencies, or build service. Upload `index.html`, `zh.html`, `portrait.jpg`, and `favicon.svg` to the repository root. Enable GitHub Pages from `main` / `(root)`.
-
-The selected projects and recognition are a curated subset. Publication status follows the supplied profile; journal rankings and impact factors are omitted. English project titles are descriptive translations.
-''')
+(root/'README.md').write_text('# Jiaqi Guo · 郭家奇\n\n[English](https://jiaqi-guo-0114.github.io/) · [中文](https://jiaqi-guo-0114.github.io/zh.html)\n')
 print('Generated English and Chinese pages; 9 publications, 5 selected projects.')
