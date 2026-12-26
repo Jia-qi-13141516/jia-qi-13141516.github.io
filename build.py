@@ -98,8 +98,9 @@ def render(zh):
     name=local(data['name'])
     other=escape(data['name'][1 if zh else 0])
     mail=escape(data['email'])
-    page_title=tr('郭家奇 | 延安大学心理中心','Jia-qi Guo | Psychology, Yan’an University')
-    description=tr('郭家奇，延安大学心理中心讲师。研究领域包括心理健康知识传播、心理测量、大学生心理适应与人机关系。','Jia-qi Guo, lecturer at Yan’an University. Research on mental health communication, psychological measurement, student adjustment and human–AI relationships.')
+    page_title=name+' | '+local(data['unit'])
+    description=(name+'，'+local(data['unit'])+local(data['position'])+'。研究方向包括'+local(data['interests']).rstrip('。')+'。'
+                 if zh else name+' · '+local(data['position'])+', '+local(data['unit'])+'. '+local(data['interests']).rstrip('.')+'.')
     language=f'<a class="language" href="{alternate}" hreflang="{("en" if zh else "zh-CN")}" lang="{("en" if zh else "zh-CN")}" aria-label="{tr("English version","中文版")}">{tr("EN","中文")}</a>'
     nav=(menu(tr('个人资料','Profile'),['about','experience','education'])
           +anchor('research',tr('研究方向','Research'))
@@ -119,6 +120,7 @@ def render(zh):
 <link rel="canonical" href="{canonical}">
 <link rel="alternate" hreflang="en" href="{URL}">
 <link rel="alternate" hreflang="zh-CN" href="{URL}zh.html">
+<link rel="alternate" hreflang="x-default" href="{URL}">
 <meta property="og:title" content="{page_title}">
 <meta property="og:image" content="{URL}portrait.jpg">
 <meta property="og:description" content="{description}">
