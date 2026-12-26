@@ -1,0 +1,44 @@
+name: Sync Feishu academic profile
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      check_translation:
+        description: Test the offline translation engine as well
+        type: boolean
+        default: false
+      preview:
+        description: Check both languages without publishing
+        type: boolean
+        default: false
+
+concurrency:
+  group: bilingual-profile
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Read the public Feishu page and build both languages
+        env:
+          CHECK_TRANSLATION: ${{ inputs.check_translation }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: bash .github/sync/run.sh
+      - name: Publish verified files and check GitHub Pages
+        if: ${{ !inputs.preview }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/sync/publish.sh
