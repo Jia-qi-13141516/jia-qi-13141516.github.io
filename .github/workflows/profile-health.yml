@@ -1,0 +1,72 @@
+name: Academic profile health and keepalive
+
+on:
+  schedule:
+    # Monday 09:43 in China, away from the :17 profile sync.
+    - cron: '43 1 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bilingual-profile
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'Jia-qi-13141516/jia-qi-13141516.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      sync_state: ${{ steps.state.outputs.sync_state }}
+    steps:
+      - name: Check the Feishu sync schedule
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sync.yml" --jq .state)
+          echo "sync_state=$state" >> "$GITHUB_OUTPUT"
+          echo "Sync workflow state: $state"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: steps.state.outputs.sync_state == 'active'
+        with:
+          persist-credentials: false
+      - name: Verify the live site and record a check after 30 quiet days
+        if: steps.state.outputs.sync_state == 'active'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          report=.github/profile-health.json
+          python3 -B .github/sync/health.py
+          if [[ -n "$(git status --porcelain -- "$report")" ]]; then
+            git add -- "$report"
+            git diff --cached --check
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record the academic site health check' -- "$report"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+          fi
+
+  recover:
+    needs: check
+    if: needs.check.outputs.sync_state == 'disabled_inactivity'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Restore only a sync schedule disabled by GitHub for inactivity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          path="repos/$GITHUB_REPOSITORY/actions/workflows/sync.yml"
+          if [[ "$(gh api "$path" --jq .state)" == disabled_inactivity ]]; then
+            gh api --method PUT "$path/enable" --silent
+            test "$(gh api "$path" --jq .state)" = active
+            echo 'Sync schedule restored.'
+          fi
