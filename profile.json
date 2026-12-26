@@ -219,11 +219,11 @@
       "journal": "中国健康心理学杂志",
       "detail": "33(11), 1744–1751",
       "translation": "Body appreciation and social anxiety in university students: Trait mindfulness as a mediator and exercise intention as a moderator",
+      "doi": "10.13342/j.cnki.cjhp.2025.11.028",
       "note": [
         "入选中国知网 2026 年 1–2 月高下载论文",
         "Selected by CNKI as a highly downloaded article, January–February 2026"
-      ],
-      "doi": "10.13342/j.cnki.cjhp.2025.11.028"
+      ]
     },
     {
       "year": 2025,
@@ -390,11 +390,11 @@
         "Principal investigator"
       ],
       "status": "completed",
+      "completed": "2026.11",
       "assessment": [
         "评定良好",
         "Rated Good"
       ],
-      "completed": "2026.11",
       "notice": "https://tyj.shaanxi.gov.cn/ywzx/tzgg/202611/t20261111_3723747.html"
     },
     {
@@ -740,5 +740,10 @@
         "Member, Sixth Committee"
       ]
     ]
+  ],
+  "sourceEnglish": [
+    "37d2a68201eb5081aa36",
+    "733dc3e4eb2eeaebe8b0",
+    "49be5e2dee68a39fce36"
   ]
 }
