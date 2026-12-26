@@ -93,7 +93,7 @@ h3:lang(zh-CN){font-size:20px;font-weight:620;line-height:1.63;letter-spacing:.0
 .date{font-size:14px;line-height:1.58;color:var(--accent);padding-top:4px;font-weight:500}
 .date span,.completed{display:block;margin-top:5px}
 .date span{color:var(--muted);font-weight:400}
-.entry p,.paper p,.translation,.metric{font:15px/1.68 var(--ui);color:var(--muted);margin-top:6px;text-wrap:pretty}
+.entry p,.paper p,.translation{font:15px/1.68 var(--ui);color:var(--muted);margin-top:6px;text-wrap:pretty}
 .entry .award{color:var(--accent)}
 .entry .original,.paper .original{color:#39525b}
 .completed{color:#285b50;font-weight:500;font-size:14px}
@@ -116,10 +116,8 @@ h3:lang(zh-CN){font-size:20px;font-weight:620;line-height:1.63;letter-spacing:.0
 .paper .authors{margin:10px 0 0;color:#364851}
 sup{font-size:.8em;vertical-align:.25em;line-height:0}
 .paper .citation{margin-top:3px}
-.doi,.metric{display:inline-block;font-size:13px;margin:8px 20px 0 0;vertical-align:top;overflow-wrap:anywhere}
+.doi{display:inline-block;font-size:13px;margin:8px 20px 0 0;vertical-align:top;overflow-wrap:anywhere}
 .doi{color:#22556d;text-decoration:underline;text-decoration-color:#8b9fa9}
-.metric summary{min-height:27px}
-.metric[open]{display:block}
 #contact{border:none}
 .email{font:450 clamp(25px,2.4vw,36px)/1.4 Newsreader,serif;margin:24px 0 6px;display:inline-block;color:var(--accent)}
 footer{background:#163548;color:#f7f4ea;font-size:14px}
@@ -233,7 +231,7 @@ footer a:focus-visible{outline-color:white}
 }
 @media print{
  :root{--width:100%;--space:0px}
- header,.filters,footer,.skip,.metric{display:none!important}
+ header,.filters,footer,.skip{display:none!important}
  .cover:after,.cover:before{display:none}
  .spread{padding:10pt 0 16pt;min-height:0}
  h1,html[lang=zh-CN] h1{font-size:42pt}

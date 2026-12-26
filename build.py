@@ -37,6 +37,10 @@ def link(label, href):
 
 
 def validate():
+    for paper in DATA['papers']:
+        allowed = {'title', 'translation', 'year', 'authors', 'journal', 'detail', 'doi', 'note'}
+        if set(paper) - allowed:
+            raise ValueError(f"Unexpected article fields for {paper['title']}")
     projects = DATA['projects']
     refs = {p['ref'] for p in projects}
     if len(refs) != len(projects):
@@ -122,7 +126,7 @@ def render(zh):
 <link rel="icon" href="favicon.svg?v=20261226" type="image/svg+xml">
 <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/song.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=20261226">
+<link rel="stylesheet" href="assets/site.css?v=20261226b">
 <script src="assets/site.js?v=20261226" defer></script>
 </head>
 <body id="top">
@@ -179,8 +183,6 @@ def render(zh):
         tail=''
         if 'doi' in p:
             tail=f'<a class="doi" href="https://doi.org/{p["doi"]}">DOI {p["doi"]}</a>'
-        if 'metrics' in p:
-            tail+=f'<details class="metric"><summary>{tr("期刊信息（飞书资料）","Journal metrics (Feishu profile)")}{icon("down")}</summary><p>{local(p["metrics"])}</p></details>'
         return f'<article class="paper"><h3 lang="{title_lang}">{title}</h3>{sub}<p class="authors">{by}</p><p class="citation">{pub}</p>{tail}</article>\n'
 
     years=sorted({p['year'] for p in data['papers']},reverse=True)
