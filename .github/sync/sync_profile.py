@@ -9,7 +9,7 @@ from translate import english
 
 SECTIONS = ['个人简介','English profile','学术名片','工作经历','教育背景','期刊论文',
             '学术著作','科研项目','学生指导','获奖情况','学术兼职与社会兼职']
-METRICS = re.compile(r'Journal\s+metrics|影响因子|Impact\s+Factor|CAS\s+(?:Tier|Zone)|中科院\s*(?:分区|[一二三四1-4]\s*区)|\b(?:SSCI|SCIE?|JCR)\s*Q[1-4]|\b(?:JIF|IF)\s*[:=]?\s*\d',re.I)
+METRICS = re.compile(r'Journal\s+metrics|期刊信息（飞书资料）|影响系数|影响因子|Impact\s+Factor|CAS\s+(?:Tier|Zone)|中科院\s*(?:分区|[一二三四1-4]\s*区)|\b(?:SSCI|SCIE?|JCR)\s*(?:Q[1-4]|[一二三四1-4]区)|\b(?:JIF|IF)\s*[:：=]?\s*\d',re.I)
 PRIVATE = re.compile(r'请勿公开|仅供内部|内部资料|不公开|未公开|待核实|暂不发布|草稿|身份证号|会员编号|密钥|密码|保密|(?<!\d)1[3-9]\d{9}(?!\d)|\d{17}[0-9Xx]|\b(?:private|confidential|draft)\b', re.I)
 DATE=r'\d{4}(?:\.(?:0[1-9]|1[0-2]))?'
 RANGE=rf'({DATE})\s*(?:[-–—~至]\s*)?({DATE}|至今)'
@@ -127,6 +127,8 @@ class Editor:
     def publications(self,rows):
         papers=[]
         students={'undergraduate':[],'graduate':[]}
+        legend=next((r['roles'] for r in rows if r['text'].startswith('橙色字体表示')), {})
+        need(all(legend.get(k) for k in ('undergraduate','graduate','equal')), 'Author colors unavailable')
         year=None
         for row in rows:
             text=row['text']
@@ -138,7 +140,7 @@ class Editor:
             need(not METRICS.search(text),'Unrecognized journal information. Check citation format.')
             authors,y,rest=parse(r'(.+?)\s*[（(](\d{4})[)）][.。]?\s*(.+)',text,'article')
             need(year==int(y),'Article year mismatch')
-            doi=re.search(DOI,text) or re.search(DOI,row.get('doi',''))
+            doi=re.search(DOI,text) or re.search(DOI,row.get('doi') or '')
             rest=re.split(r'\s*(?:https?://(?:dx\.)?doi\.org/|doi\s*[:：])',rest,flags=re.I)[0].strip()
             title,journal,details=parse(r'(.+?)[.。]\s*([^.,，。]+)[,，]\s*(.+)',rest,'citation')
             title=title.strip()
@@ -162,6 +164,10 @@ class Editor:
             need(names and all(names),'No authors')
             paper=dict(year=year,title=title,authors=names,journal=journal,detail=detail)
             if HAN.search(title):paper['translation']=self.pair(title)[1]
+            matches=[p for p in self.old['papers'] if p['year']==year and p['journal']==journal and
+                     p['detail']==detail and p['authors']==names]
+            if not prior and len(matches)==1:
+                prior=matches[0]
             if doi:paper['doi']=doi.group(0).rstrip('.')
             elif prior.get('doi') and prior['doi'].startswith('10.13342/'):paper['doi']=prior['doi']
             if len(info)>1:
@@ -170,6 +176,11 @@ class Editor:
                 paper['note']=self.pair(note)
             papers.append(paper)
         need(len(set(p['title'] for p in papers))==len(papers),'Duplicate article')
+        for level in students:
+            if self.old['studentAuthors'].get(level) and not students[level]:
+                raise ValueError('Student author colors disappeared')
+        if any('†' in a for p in self.old['papers'] for a in p['authors']):
+            need(any('†' in a for p in papers for a in p['authors']), 'Co-first author markers disappeared')
         self.data['papers']=papers
         self.data['studentAuthors']=students
 
@@ -200,7 +211,7 @@ class Editor:
             obj=dict(start=start,end=end,ref=code,title=self.pair(title),funder=self.pair(funder),
                      role=self.pair(role),status=state)
             if state=='completed':
-                need('结项' in stamp or '结题' in stamp,'Missing project status')
+                need(re.fullmatch(rf'(?:{DATE}\s*(?:结项|结题)(?:[（(]评定[^)）]+[)）])?|已(?:结项|结题)(?:[（(]项目止月\s*{DATE}[)）])?)',stamp),'Missing project status')
                 dates=re.findall(DATE,stamp)
                 need(len(dates)<=1,'Multiple completion dates')
                 if dates and '项目止月' not in stamp:
