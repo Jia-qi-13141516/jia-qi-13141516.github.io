@@ -1,3 +1,3 @@
 # Jiaqi Guo · 郭家奇
 
-[English](https://jiaqi-guo-0114.github.io/) · [中文](https://jiaqi-guo-0114.github.io/zh.html)
+[English](https://jia-qi-13141516.github.io/) · [中文](https://jia-qi-13141516.github.io/zh.html)
