@@ -2,7 +2,7 @@ set -euo pipefail
 test "$GITHUB_REPOSITORY" = 'Jia-qi-13141516/jia-qi-13141516.github.io'
 test "$GITHUB_REF" = refs/heads/main
 test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-files=(profile.json index.html zh.html)
+files=(profile.json index.html zh.html portrait.jpg assets/yanan.webp)
 git add -- "${files[@]}"
 git diff --cached --check
 if ! git diff --cached --quiet; then

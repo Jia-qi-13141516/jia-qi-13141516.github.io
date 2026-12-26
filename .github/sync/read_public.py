@@ -1,6 +1,7 @@
 """Read only the public profile as an anonymous visitor. No Feishu secrets."""
 import json
 import sys
+from media import inspect_assets
 from pathlib import Path
 from playwright.sync_api import sync_playwright, Error
 
@@ -21,7 +22,7 @@ EXTRACT = r"""elements => elements.map(e => {
 }).filter(r=>r.text)"""
 
 
-def read(browser):
+def read(browser, directory):
     ctx = browser.new_context(locale='zh-CN', viewport={'width': 1400, 'height': 12500},
                               accept_downloads=False, service_workers='block')
     try:
@@ -35,6 +36,7 @@ def read(browser):
             rows = page.locator(SELECT).evaluate_all(EXTRACT)
             if rows==previous and len(rows)>45:
                 print('Anonymous read complete:',len(rows),'nonempty blocks')
+                inspect_assets(page,directory)
                 return rows
             previous=rows
             page.wait_for_timeout(1100)
@@ -43,16 +45,18 @@ def read(browser):
         ctx.close()
 
 
-def fetch():
+def fetch(directory):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',headless=True)
         for attempt in range(3):
             try:
-                return read(browser)
+                return read(browser,directory)
             except (Error,ValueError) as err:
                 print('Read attempt',attempt+1,'failed:',type(err).__name__)
     raise SystemExit('Could not read the entire public profile. No files published.')
 
 
 if __name__=='__main__':
-    Path(sys.argv[1]).write_text(json.dumps(fetch(),ensure_ascii=False))
+    directory=Path(sys.argv[1])
+    directory.mkdir()
+    (directory/'rows.json').write_text(json.dumps(fetch(directory),ensure_ascii=False))
