@@ -16,18 +16,20 @@ pages="repos/$GITHUB_REPOSITORY/pages/builds"
 public=https://jia-qi-13141516.github.io/
 check_live() {
   curl -fsS --max-time 30 "${public}?v=$sha" | cmp -s index.html - &&
-  curl -fsS --max-time 30 "${public}zh.html?v=$sha" | cmp -s zh.html -
+  curl -fsS --max-time 30 "${public}zh.html?v=$sha" | cmp -s zh.html - &&
+  curl -fsS --max-time 30 "${public}portrait.jpg?v=$sha" | cmp -s portrait.jpg - &&
+  curl -fsS --max-time 30 "${public}assets/yanan.webp?v=$sha" | cmp -s assets/yanan.webp -
 }
 if [[ "$sha" != "$GITHUB_SHA" ]] || ! check_live; then
   gh api --method POST "$pages" --silent
   for attempt in {1..24}; do
     sleep 8
     if [[ "$(gh api "$pages/latest" --jq '.commit + ":" + .status')" == "$sha:built" ]] && check_live; then
-      echo 'Both published pages match the generated files.'
+      echo 'Both published pages, portrait and cover match the generated files.'
       exit 0
     fi
   done
   echo 'Pages did not finish publishing this commit.' >&2
   exit 1
 fi
-echo 'Both published pages are current.'
+echo 'Both published pages, portrait and cover are current.'
